@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- HTML defines the page structure: menus, buttons, health bars, controls, and the game canvas. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111522">
+  <meta name="description" content="Play Neon Dojo, a fast little 2D fighting game. Face a bot, charge your ultimate, and win the round.">
+  <title>Neon Dojo — 2D Fighter</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Neon Dojo home">
+      <span class="brand-icon" aria-hidden="true">N</span>
+      <span>NEON <b>DOJO</b></span>
+    </a>
+    <span class="topbar-tag">A ONE-ON-ONE ARCADE FIGHTER</span>
+    <a class="topbar-link" href="#controls">HOW TO PLAY <span aria-hidden="true">↓</span></a>
+  </header>
+
+  <main id="home">
+    <!-- The character menu lets players choose one-player/two-player mode and select each fighter. -->
+    <div class="character-modal" id="character-modal" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="character-menu">
+        <div class="menu-top">
+          <div>
+            <p class="eyebrow"><span class="live-dot"></span> PRE-FIGHT SETUP</p>
+            <h2 id="menu-title">Choose your fighters<span>.</span></h2>
+          </div>
+          <button class="menu-close" id="menu-close" type="button" aria-label="Close character menu">×</button>
+        </div>
+
+        <div class="mode-picker" aria-label="Choose game mode">
+          <button class="mode-button is-selected" type="button" data-mode="cpu">ONE PLAYER <small>VS CPU</small></button>
+          <button class="mode-button" type="button" data-mode="two">TWO PLAYER <small>ON COMPUTER</small></button>
+        </div>
+
+        <div class="selection-grid">
+          <section class="selection-column" aria-labelledby="p1-title">
+            <h3 id="p1-title"><span>1P</span> PLAYER ONE</h3>
+            <div class="character-options" id="p1-options"></div>
+            <div class="selected-fighter-panel" id="p1-preview"></div>
+          </section>
+          <section class="selection-column" aria-labelledby="p2-title">
+            <h3 id="p2-title"><span>2P</span> <span id="p2-label">CPU RIVAL</span></h3>
+            <div class="character-options" id="p2-options"></div>
+            <div class="selected-fighter-panel" id="p2-preview"></div>
+          </section>
+        </div>
+
+        <button class="fight-button" id="start-fight" type="button">ENTER THE DOJO <span>→</span></button>
+      </div>
+    </div>
+
+    <section class="game-section" aria-labelledby="game-title">
+      <div class="game-heading">
+        <div>
+          <p class="eyebrow"><span class="live-dot"></span> PLAYER VS BOT · 2D ARENA</p>
+          <h1 id="game-title">Enter the <span>Neon Dojo</span></h1>
+        </div>
+        <div class="heading-actions">
+          <button class="reset-button" id="reset-game" type="button"><span aria-hidden="true">↻</span> New round</button>
+          <button class="reset-button character-button" id="open-character-menu" type="button">Choose fighters</button>
+        </div>
+      </div>
+
+      <!-- This panel contains the HUD, canvas arena, player names, health, and ultimate meters. -->
+      <div class="fight-panel">
+        <div class="fighter-hud">
+          <div class="fighter-info">
+            <div class="fighter-badge player-badge" aria-hidden="true">1P</div>
+            <div class="fighter-name">
+              <span class="name-label">PLAYER 1</span>
+              <strong id="player-name">SPARK</strong>
+            </div>
+          </div>
+          <div class="meters">
+            <div class="meter-row"><span>HP</span><div class="meter-track health-track"><div class="meter-fill player-health" id="player-health"></div></div><b id="player-health-text">100</b></div>
+            <div class="meter-row"><span>ULT</span><div class="meter-track ultimate-track"><div class="meter-fill player-ultimate" id="player-ultimate"></div></div><b id="player-ultimate-text">0%</b></div>
+          </div>
+          <div class="versus" aria-hidden="true">VS</div>
+          <div class="meters bot-meters">
+            <div class="meter-row"><b id="bot-health-text">100</b><div class="meter-track health-track"><div class="meter-fill bot-health" id="bot-health"></div></div><span>HP</span></div>
+            <div class="meter-row"><span>BOT</span><div class="meter-track ultimate-track"><div class="meter-fill bot-ultimate" id="bot-ultimate"></div></div><b id="bot-ultimate-text">0%</b></div>
+          </div>
+          <div class="fighter-info bot-info">
+            <div class="fighter-name">
+              <span class="name-label" id="bot-role-label">CPU RIVAL</span>
+              <strong id="bot-name">GLITCH</strong>
+            </div>
+            <div class="fighter-badge bot-badge" id="bot-badge" aria-hidden="true">CPU</div>
+          </div>
+        </div>
+
+        <div class="arena-frame">
+          <canvas id="arena" width="960" height="440" role="img" aria-label="2D fighting arena. Spark, the player, faces Glitch, a computer-controlled opponent.">
+            Your browser does not support canvas. Use the controls below to play Neon Dojo.
+          </canvas>
+          <div class="round-message" id="round-message" aria-live="polite">Move in and land a hit to start the fight!</div>
+        </div>
+
+        <div class="arena-footer">
+          <span><i class="legend-dot player-legend"></i> SPARK <span class="footer-divider">/</span> <i class="legend-dot bot-legend"></i> GLITCH</span>
+          <span class="charge-hint">CHARGE YOUR ULTIMATE WITH <b>H</b></span>
+        </div>
+      </div>
+      <p class="mobile-note">On a phone? Use the touch buttons under the controls.</p>
+    </section>
+
+    <!-- The controls section explains keyboard and touch inputs without affecting gameplay itself. -->
+    <section class="controls-section" id="controls" aria-labelledby="controls-title">
+      <div class="section-title">
+        <p class="eyebrow">Learn the moves</p>
+        <h2 id="controls-title">Your controls<span>.</span></h2>
+        <p>Mix movement, shots, and close-range attacks. Hold your nerve and charge up that ultimate.</p>
+      </div>
+      <div class="control-grid">
+        <article class="control-card movement-card">
+          <span class="control-icon" aria-hidden="true">↔</span>
+          <div><h3>Move &amp; dodge</h3><p><kbd>A</kbd> Back <span class="control-separator">·</span> <kbd>D</kbd> Forward<br><kbd>W</kbd> Jump <span class="control-separator">·</span> <kbd>S</kbd> Crouch</p></div>
+        </article>
+        <article class="control-card shot-card">
+          <span class="control-icon" aria-hidden="true">✦</span>
+          <div><h3>Energy shot</h3><p>Press <kbd>G</kbd> to launch a quick ranged attack.</p></div>
+        </article>
+        <article class="control-card melee-card">
+          <span class="control-icon" aria-hidden="true">✹</span>
+          <div><h3>Melee strike</h3><p>Press <kbd>F</kbd> when the bot is close to strike.</p></div>
+        </article>
+        <article class="control-card special-card">
+          <span class="control-icon" aria-hidden="true">✦</span>
+          <div><h3>Character special</h3><p>Press <kbd>R</kbd> for Player 1 or <kbd>L</kbd> for Player 2. Every fighter has a unique move.</p></div>
+        </article>
+        <article class="control-card ultimate-card">
+          <span class="control-icon" aria-hidden="true">⚡</span>
+          <div><h3>Ultimate attack</h3><p>1P: hold <kbd>H</kbd>. 2P: hold <kbd>I</kbd>. Release when the meter is full.</p></div>
+        </article>
+        <article class="control-card p2-card is-hidden" id="p2-controls">
+          <span class="control-icon" aria-hidden="true">2P</span>
+          <div><h3>Local Player 2</h3><p><kbd>←</kbd><kbd>→</kbd> Move · <kbd>↑</kbd> Jump · <kbd>↓</kbd> Crouch<br><kbd>J</kbd> Shot · <kbd>K</kbd> Melee · <kbd>I</kbd> Ultimate</p></div>
+        </article>
+      </div>
+
+      <div class="touch-controls" aria-label="Touch controls">
+        <p>TOUCH CONTROLS</p>
+        <div class="touch-row">
+          <button type="button" class="touch-button" data-key="a" aria-label="Move back, A">A <small>BACK</small></button>
+          <button type="button" class="touch-button" data-key="s" aria-label="Crouch, S">S <small>CROUCH</small></button>
+          <button type="button" class="touch-button" data-key="w" aria-label="Jump, W">W <small>JUMP</small></button>
+          <button type="button" class="touch-button" data-key="d" aria-label="Move forward, D">D <small>FORWARD</small></button>
+          <button type="button" class="touch-button special-touch" data-key="g" aria-label="Energy shot, G">G <small>SHOT</small></button>
+          <button type="button" class="touch-button special-touch" data-key="f" aria-label="Melee attack, F">F <small>MELEE</small></button>
+          <button type="button" class="touch-button ultimate-touch" data-key="h" aria-label="Hold to charge ultimate, H">H <small>ULT</small></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#home"><span class="brand-icon" aria-hidden="true">N</span><span>NEON <b>DOJO</b></span></a>
+    <p>A tiny arcade fighter. No downloads, no backend — just press play.</p>
+    <a class="back-top" href="#home">BACK TO THE ARENA ↑</a>
+  </footer>
+</body>
+</html>
